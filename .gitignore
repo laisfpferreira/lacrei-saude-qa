@@ -1,0 +1,20 @@
+# Dependências
+node_modules/
+
+# Credenciais e dados de teste (NUNCA versionar)
+cypress.env.json
+.env
+.env.*
+
+# Artefatos gerados pelos testes
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+cypress/reports/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

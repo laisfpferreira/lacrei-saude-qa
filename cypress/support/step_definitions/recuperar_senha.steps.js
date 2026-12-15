@@ -11,7 +11,9 @@ When('informo o e-mail {string}', (email) => {
 });
 
 When('informo o e-mail da minha conta de teste', () => {
-  cy.get(redefinirSenha.email).clear().type(Cypress.env('USER_EMAIL'));
+  cy.credenciaisDeTeste().then(({ email }) => {
+    cy.get(redefinirSenha.email).clear().type(email);
+  });
 });
 
 Then('devo ver a página {string}', (titulo) => {

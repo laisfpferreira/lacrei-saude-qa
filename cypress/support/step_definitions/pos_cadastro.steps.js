@@ -39,22 +39,43 @@ Then('devo ver a página de pós-cadastro', () => {
   cy.location('pathname', { timeout: 30000 }).should('include', rotas.posCadastro);
 });
 
+// Os recortes sociais são um passo a passo de 5 etapas (Pronome, Etnia, Gênero,
+// Sexualidade, Deficiência), com "Próximo" em cada etapa e "Concluir" na última.
+// Em cada etapa: se nada estiver marcado, escolhemos a opção neutra pedida
+// (ex.: "Prefiro não responder" / "Não possuo") e, se ela não existir, a primeira
+// opção que não seja "Outro" (que abriria um campo de texto).
+const textoDaOpcao = (el) =>
+  ((el.labels && el.labels[0] && el.labels[0].innerText) || (el.parentElement && el.parentElement.innerText) || '').trim();
+
+const responderEtapa = (opcaoPreferida, etapasRestantes) => {
+  cy.get('main form input[type="radio"], main form input[type="checkbox"]').then(($inputs) => {
+    // Só as opções da etapa atual (visíveis); se o estilo esconder os inputs, usa todos
+    const visiveis = $inputs.filter(':visible');
+    const opcoes = [...(visiveis.length ? visiveis : $inputs)];
+    if (!opcoes.some((el) => el.checked)) {
+      const preferida =
+        opcoes.find((el) => textoDaOpcao(el).toLowerCase().includes(opcaoPreferida.toLowerCase())) ||
+        opcoes.find((el) => /prefiro n[aã]o|n[aã]o possuo|n[aã]o sei/i.test(textoDaOpcao(el))) ||
+        opcoes.find((el) => !/^outr[oa]/i.test(textoDaOpcao(el))) ||
+        opcoes[0];
+      cy.wrap(preferida).check({ force: true });
+    }
+  });
+  cy.get('main').then(($main) => {
+    const proximo = $main.find('button').filter((_, b) => /^\s*Próximo\s*$/i.test(b.innerText));
+    if (proximo.length && etapasRestantes > 0) {
+      cy.wrap(proximo.first()).click();
+      cy.wait(500, { log: false }); // tempo para a próxima etapa renderizar
+      responderEtapa(opcaoPreferida, etapasRestantes - 1);
+    }
+  });
+};
+
 When('preencho os recortes sociais com a opção {string} quando disponível', (opcao) => {
   cy.location('pathname', { timeout: 20000 }).should('include', rotas.recortesSociais);
-  cy.get('main form input[type="radio"], main form input[type="checkbox"]').then(($inputs) => {
-    // Agrupa as opções pelo atributo name (Pronome, Etnia, Sexualidade...)
-    const grupos = {};
-    $inputs.each((_, el) => {
-      (grupos[el.name] = grupos[el.name] || []).push(el);
-    });
-    Object.values(grupos).forEach((opcoes) => {
-      const preferida = opcoes.find((el) => {
-        const rotulo = el.labels && el.labels[0] ? el.labels[0].innerText : el.parentElement.innerText;
-        return rotulo.toLowerCase().includes(opcao.toLowerCase());
-      });
-      cy.wrap(preferida || opcoes[0]).check({ force: true });
-    });
-  });
+  responderEtapa(opcao, 8);
+  // Na última etapa o botão muda de "Próximo" para "Concluir"
+  cy.contains('button', /^\s*Concluir\s*$/i, { timeout: 10000 }).should('be.visible');
 });
 
 Then('devo ver a página de cadastro finalizado', () => {

@@ -13,12 +13,21 @@ When('preencho o formulário de cadastro com dados válidos e fictícios', () =>
   });
 });
 
+// O checkbox é um input real e visível (o ícone SVG por cima tem pointer-events: none),
+// então usamos check() sem force: o Cypress clica como uma pessoa faria e o React
+// registra a mudança. O should() confirma que a caixa ficou marcada.
 When('aceito os Termos de uso e a Política de privacidade', () => {
-  cy.get(cadastro.termos).check({ force: true }).should('be.checked');
+  cy.get(cadastro.termos).scrollIntoView().check();
+  cy.get(cadastro.termos).should('be.checked');
 });
 
 When('confirmo que tenho 18 anos ou mais', () => {
-  cy.get(cadastro.maioridade).check({ force: true }).should('be.checked');
+  cy.get(cadastro.maioridade).scrollIntoView().check();
+  cy.get(cadastro.maioridade).should('be.checked');
+});
+
+Then('o campo {string} deve ser marcado como inválido', (rotulo) => {
+  cy.get(campoPorRotulo[rotulo]).should('have.attr', 'aria-invalid', 'true');
 });
 
 When('clico em {string} sem preencher nenhum campo', (texto) => {
@@ -28,12 +37,18 @@ When('clico em {string} sem preencher nenhum campo', (texto) => {
 When('altero o campo {string} para {string}', (rotulo, valor) => {
   const seletor = campoPorRotulo[rotulo];
   expect(seletor, `campo mapeado para "${rotulo}"`).to.exist;
-  cy.get(seletor).clear().type(valor);
+  cy.get(seletor).clear().type(valor).blur();
 });
 
 When('altero a senha e a confirmação de senha para {string}', (senha) => {
-  cy.get(cadastro.senha).clear().type(senha);
-  cy.get(cadastro.confirmaSenha).clear().type(senha);
+  cy.get(cadastro.senha).clear().type(senha).blur();
+  cy.get(cadastro.confirmaSenha).clear().type(senha).blur();
+});
+
+// O formulário valida no modo "onTouched": assim que algum campo foi tocado e
+// há erro, o botão Cadastrar fica desabilitado (disabled = !isValid && campos tocados).
+Then('o botão {string} deve estar desabilitado', (texto) => {
+  cy.contains('button', texto).should('be.disabled');
 });
 
 Then('cada campo de texto deve exibir a mensagem {string}', (mensagem) => {

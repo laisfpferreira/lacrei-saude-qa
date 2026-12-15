@@ -5,11 +5,11 @@
   "description": "Desafio técnico de QA Lacrei Saúde: cenários Gherkin e automação Cypress + Cucumber",
   "scripts": {
     "cy:open": "cypress open",
-    "test": "cypress run --env tags=\"@automatizado and not @nao-ci and not @depende-de-dados\"",
-    "test:cadastro": "cypress run --spec \"cypress/e2e/features/01_cadastro.feature,cypress/e2e/features/02_pos_cadastro.feature\" --env tags=\"@automatizado\"",
-    "test:smoke": "cypress run --env tags=\"@smoke\"",
-    "test:mobile": "cypress run --spec cypress/e2e/features/05_mobile_responsividade.feature --env tags=\"@automatizado\"",
-    "test:sem-email-temporario": "cypress run --env tags=\"@automatizado and not @nao-ci and not @depende-de-dados and not @email-temporario\""
+    "test": "cypress run --expose tags=\"@automatizado and not @nao-ci and not @depende-de-dados and not @bug-conhecido\"",
+    "test:cadastro": "cypress run --spec \"cypress/e2e/features/01_cadastro.feature,cypress/e2e/features/02_pos_cadastro.feature\" --expose tags=\"@automatizado\"",
+    "test:smoke": "cypress run --expose tags=\"@smoke\"",
+    "test:mobile": "cypress run --spec cypress/e2e/features/05_mobile_responsividade.feature --expose tags=\"@automatizado\"",
+    "test:sem-email-temporario": "cypress run --expose tags=\"@automatizado and not @nao-ci and not @depende-de-dados and not @bug-conhecido and not @email-temporario\""
   },
   "devDependencies": {
     "@badeball/cypress-cucumber-preprocessor": "^28.0.1",

@@ -19,12 +19,23 @@ Funcionalidade: Responsividade das telas dos fluxos críticos
 
     Exemplos:
       | pagina              | caminho                          | largura |
-      | Login               | /login/                          | 360     |
+      | Login               | /login/                          | 390     |
       | Login               | /login/                          | 414     |
-      | Cadastro            | /saude/paciente/cadastrar/       | 360     |
       | Cadastro            | /saude/paciente/cadastrar/       | 414     |
-      | Redefinir senha     | /saude/paciente/redefinir-senha/ | 360     |
       | Redefinir senha     | /saude/paciente/redefinir-senha/ | 450     |
+
+    # BUG ENCONTRADO (15/12): em 360px (largura comum em Android) as páginas têm
+    # rolagem horizontal. O container da página e o HEADER têm largura mínima de
+    # 375px; o conteúdo mede 375px numa tela de 360px. Impacto: Médio.
+    # Estes exemplos continuam automatizados para comprovar o bug, mas ficam fora
+    # do CI (tag @bug-conhecido) para não bloquear a pipeline até a correção.
+    # Rodar só eles: npx cypress run --expose tags="@bug-conhecido"
+    @bug-conhecido
+    Exemplos: Larguras com rolagem horizontal (bug conhecido)
+      | pagina              | caminho                          | largura |
+      | Login               | /login/                          | 360     |
+      | Cadastro            | /saude/paciente/cadastrar/       | 360     |
+      | Redefinir senha     | /saude/paciente/redefinir-senha/ | 360     |
 
   @automatizado @desktop
   Esquema do Cenário: Layout desktop da página "<pagina>" em 1280px

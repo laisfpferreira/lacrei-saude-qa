@@ -21,6 +21,16 @@ module.exports = defineConfig({
     screenshotsFolder: 'cypress/screenshots',
     videosFolder: 'cypress/videos',
     chromeWebSecurity: false,
+    // Cypress 16 separou as variáveis em dois grupos:
+    //  - expose: valores públicos, lidos com Cypress.expose() (tags do Cucumber, URLs)
+    //  - env: valores sensíveis (cypress.env.json / CYPRESS_*), lidos só com cy.env()
+    // Filtro padrão de tags (vale também no "cypress open"): cenários @manual
+    // não têm passos automatizados e não devem aparecer como falha.
+    // Para trocar na linha de comando: --expose tags="@smoke"
+    expose: {
+      tags: '@automatizado and not @nao-ci and not @depende-de-dados and not @bug-conhecido',
+      MAILTM_API: 'https://api.mail.tm',
+    },
     async setupNodeEvents(on, config) {
       await addCucumberPreprocessorPlugin(on, config);
       on('file:preprocessor', createBundler({ plugins: [createEsbuildPlugin(config)] }));

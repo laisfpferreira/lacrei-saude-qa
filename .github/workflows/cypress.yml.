@@ -1,0 +1,70 @@
+# Pipeline de testes E2E (Cypress + Cucumber) no staging da Lacrei Saúde
+name: Testes E2E Cypress
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Expressão de tags do Cucumber a executar'
+        required: false
+        default: '@automatizado and not @nao-ci and not @depende-de-dados'
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: E2E (Chrome, desktop + mobile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CYPRESS_USER_EMAIL: ${{ secrets.CYPRESS_USER_EMAIL }}
+      CYPRESS_USER_PASSWORD: ${{ secrets.CYPRESS_USER_PASSWORD }}
+      CYPRESS_TAGS: ${{ github.event.inputs.tags || '@automatizado and not @nao-ci and not @depende-de-dados' }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verificar se os Secrets estão configurados
+        run: |
+          if [ -z "$CYPRESS_USER_EMAIL" ] || [ -z "$CYPRESS_USER_PASSWORD" ]; then
+            echo "::warning::Secrets ausentes. Cenários que exigem login vão falhar."
+          fi
+
+      - name: Instalar dependências e rodar o Cypress
+        uses: cypress-io/github-action@v7
+        with:
+          browser: chrome
+
+      - name: Publicar relatórios do Cucumber
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-cucumber-${{ github.run_number }}
+          path: cypress/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Publicar screenshots e vídeos
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidencias-cypress-${{ github.run_number }}
+          path: |
+            cypress/screenshots/
+            cypress/videos/
+          retention-days: 14
+          if-no-files-found: ignore
